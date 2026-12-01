@@ -16,10 +16,10 @@ export default function Header() {
   return (
     <header>
       <nav>
-        <Link href="/" className="logo">질문과 답변</Link>
         <div className="nav-right">
           {session ? (
             <>
+              {profile?.status === "approved" && <Link href="/" className="link">홈</Link>}
               <span className="who">{profile?.nickname}</span>
               {profile?.is_admin && <Link href="/admin" className="link">관리자</Link>}
               {profile?.is_admin && <Link href="/ask" className="btn">질문하기</Link>}
