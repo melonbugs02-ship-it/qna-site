@@ -30,6 +30,7 @@ export default function Header() {
           {session ? (
             <>
               <span className="who">{profile?.nickname}</span>
+              <Link href="/account" className="link">내 계정</Link>
               <button onClick={logout}>로그아웃</button>
             </>
           ) : (
