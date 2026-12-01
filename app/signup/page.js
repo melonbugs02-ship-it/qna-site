@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { nicknameToEmail } from "../../lib/account";
+import PasswordInput from "../../components/PasswordInput";
 
 export default function Signup() {
   const router = useRouter();
@@ -31,15 +32,17 @@ export default function Signup() {
   }
 
   return (
-    <>
-      <h1>회원가입</h1>
-      <form onSubmit={submit}>
-        <input value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="닉네임" required maxLength={20} />
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호 (6자 이상)" required minLength={6} />
-        {error && <p className="error">{error}</p>}
-        <button className="btn" disabled={saving}>{saving ? "가입 중..." : "가입 신청"}</button>
-      </form>
-      <p className="meta">가입 후 관리자의 승인이 있어야 글을 볼 수 있어요. 비밀번호를 잊어버리면 찾을 수 없으니 꼭 기억해 두세요. 이미 계정이 있나요? <Link href="/login" className="link">로그인</Link></p>
-    </>
+    <div className="auth">
+      <div className="auth-card">
+        <form onSubmit={submit}>
+          <input className="input" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="닉네임" aria-label="닉네임" autoComplete="username" required minLength={2} maxLength={20} />
+          <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" aria-label="비밀번호" autoComplete="new-password" required minLength={6} />
+          {error && <p className="alert" role="alert">{error}</p>}
+          <button className="btn" disabled={saving}>{saving ? "가입 중..." : "가입하기"}</button>
+        </form>
+        <p className="auth-note">가입 후 관리자가 승인하면 이용할 수 있어요. 비밀번호는 찾을 수 없으니 꼭 기억해 두세요.</p>
+        <p className="auth-foot"><Link href="/login" className="link">로그인</Link></p>
+      </div>
+    </div>
   );
 }

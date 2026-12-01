@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { nicknameToEmail } from "../../lib/account";
+import PasswordInput from "../../components/PasswordInput";
 
 export default function Login() {
   const router = useRouter();
@@ -26,15 +27,16 @@ export default function Login() {
   }
 
   return (
-    <>
-      <h1>로그인</h1>
-      <form onSubmit={submit}>
-        <input value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="닉네임" required />
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" required />
-        {error && <p className="error">{error}</p>}
-        <button className="btn" disabled={saving}>{saving ? "로그인 중..." : "로그인"}</button>
-      </form>
-      <p className="meta">계정이 없나요? <Link href="/signup" className="link">회원가입</Link></p>
-    </>
+    <div className="auth">
+      <div className="auth-card">
+        <form onSubmit={submit}>
+          <input className="input" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="닉네임" aria-label="닉네임" autoComplete="username" required />
+          <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" aria-label="비밀번호" autoComplete="current-password" required />
+          {error && <p className="alert" role="alert">{error}</p>}
+          <button className="btn" disabled={saving}>{saving ? "로그인 중..." : "로그인하기"}</button>
+        </form>
+        <p className="auth-foot"><Link href="/signup" className="link">회원가입</Link></p>
+      </div>
+    </div>
   );
 }

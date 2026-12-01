@@ -20,7 +20,7 @@ export default function Header() {
         <div className="nav-right">
           {session ? (
             <>
-              <span>{profile?.nickname}</span>
+              <span className="who">{profile?.nickname}</span>
               {profile?.is_admin && <Link href="/admin" className="link">관리자</Link>}
               {profile?.status === "approved" && <Link href="/ask" className="btn">질문하기</Link>}
               <button onClick={logout}>로그아웃</button>
