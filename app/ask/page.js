@@ -2,8 +2,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
+import Gate from "../../components/Gate";
 
-export default function Ask() {
+function AskForm() {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -38,4 +39,8 @@ export default function Ask() {
       </form>
     </>
   );
+}
+
+export default function Ask() {
+  return <Gate><AskForm /></Gate>;
 }
