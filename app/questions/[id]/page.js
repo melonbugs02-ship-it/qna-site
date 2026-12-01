@@ -63,7 +63,7 @@ function Detail() {
 
   return (
     <>
-      <h1>{question.title}</h1>
+      {question.title && <h1>{question.title}</h1>}
       <div className="box">{question.content}</div>
       <div className="row">
         <div className="meta">{who} · {new Date(question.created_at).toLocaleDateString("ko-KR")}</div>

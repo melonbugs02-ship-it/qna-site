@@ -15,7 +15,7 @@ export default function QuestionList({ mode }) {
   async function load() {
     const { data, error } = await supabase
       .from("questions")
-      .select("id, title, created_at, recipient_id, recipient_name, answers(count), question_authors(author_id, author_name)")
+      .select("id, title, created_at, recipient_id, recipient_name, content, answers(count), question_authors(author_id, author_name)")
       .order("created_at", { ascending: false });
     if (error) setError(error.message);
     else setRows(data);
@@ -48,7 +48,7 @@ export default function QuestionList({ mode }) {
         ].filter(Boolean).join(" · ");
         const inner = (
           <>
-            <strong>{q.title}</strong>
+            <strong className="clamp">{q.title || q.content}</strong>
             <div className="meta">{meta}</div>
           </>
         );
