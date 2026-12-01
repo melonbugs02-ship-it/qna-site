@@ -7,9 +7,6 @@ export const metadata = { title: "질문과 답변", description: "궁금한 것
 export default function RootLayout({ children }) {
   return (
     <html lang="ko">
-      <head>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" />
-      </head>
       <body>
         <AuthProvider>
           <Header />

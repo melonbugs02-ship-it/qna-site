@@ -1,15 +1,12 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "./AuthProvider";
 
 export default function Header() {
   const { session, profile } = useAuth();
   const router = useRouter();
-  const path = usePathname();
-  const approved = profile?.status === "approved";
-  const onQuestions = path === "/" || path.startsWith("/questions") || path.startsWith("/ask");
 
   async function logout() {
     await supabase.auth.signOut();
@@ -20,12 +17,6 @@ export default function Header() {
     <header>
       <nav>
         <Link href="/" className="logo">질문과 답변</Link>
-        {approved && (
-          <div className="menu">
-            <Link href="/" className={onQuestions ? "on" : ""}>질문</Link>
-            <Link href="/board" className={path.startsWith("/board") ? "on" : ""}>그림판</Link>
-          </div>
-        )}
         <div className="nav-right">
           {session ? (
             <>
