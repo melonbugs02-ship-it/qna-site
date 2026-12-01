@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
-import { nicknameToEmail } from "../../lib/account";
+import { nicknameToEmail, passwordToSecret } from "../../lib/account";
 import PasswordInput from "../../components/PasswordInput";
 
 export default function Login() {
@@ -17,10 +17,9 @@ export default function Login() {
     e.preventDefault();
     setSaving(true);
     setError("");
-    const { error } = await supabase.auth.signInWithPassword({
-      email: await nicknameToEmail(nickname),
-      password,
-    });
+    const email = await nicknameToEmail(nickname);
+    let { error } = await supabase.auth.signInWithPassword({ email, password: await passwordToSecret(nickname, password) });
+    if (error) ({ error } = await supabase.auth.signInWithPassword({ email, password }));
     setSaving(false);
     if (error) { setError("닉네임 또는 비밀번호가 맞지 않아요."); return; }
     router.push("/");

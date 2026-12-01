@@ -3,11 +3,13 @@ import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "../../../lib/supabase";
 import Gate from "../../../components/Gate";
+import { useAuth } from "../../../components/AuthProvider";
 import { authorLabel } from "../../../lib/author";
 
 function Detail() {
   const { id } = useParams();
   const router = useRouter();
+  const { profile } = useAuth();
   const [question, setQuestion] = useState(null);
   const [answers, setAnswers] = useState([]);
   const [notFound, setNotFound] = useState(false);
@@ -31,14 +33,12 @@ function Detail() {
     if (error) { setError("삭제하지 못했어요: " + error.message); return; }
     router.push("/");
   }
-
   async function removeAnswer(answerId) {
     if (!confirm("이 답변을 삭제할까요?")) return;
     const { error } = await supabase.from("answers").delete().eq("id", answerId);
     if (error) setError("삭제하지 못했어요: " + error.message);
     else load();
   }
-
   async function submit(e) {
     e.preventDefault();
     setSaving(true);
@@ -53,33 +53,49 @@ function Detail() {
   if (notFound) return <p className="empty">질문을 찾을 수 없어요.</p>;
   if (!question) return <p className="empty">불러오는 중...</p>;
 
+  const admin = profile.is_admin;
+  const received = question.recipient_id === profile.id;
+  const canAnswer = admin || received;
+  const to = question.recipient_name ? `@${question.recipient_name}` : "";
+  const who = admin
+    ? [authorLabel(question.question_authors, true), to].filter(Boolean).join(" → ")
+    : received ? "익명" : `받는 사람 ${to}`;
+
   return (
     <>
       <h1>{question.title}</h1>
       <div className="box">{question.content}</div>
       <div className="row">
-        <div className="meta">{authorLabel(question.question_authors, true)} · {new Date(question.created_at).toLocaleDateString("ko-KR")}</div>
-        <button className="btn" onClick={removeQuestion}>질문 삭제</button>
+        <div className="meta">{who} · {new Date(question.created_at).toLocaleDateString("ko-KR")}</div>
+        {admin && <button className="btn" onClick={removeQuestion}>질문 삭제</button>}
       </div>
       {error && <p className="error">{error}</p>}
 
       <h2>답변 {answers.length}개</h2>
+      {answers.length === 0 && <p className="empty">아직 답변이 없어요.</p>}
       {answers.map((a) => (
         <div key={a.id} className="box row">
-          <span style={{ whiteSpace: "pre-wrap", flex: 1, minWidth: 0 }}>{a.content}</span>
-          <button className="btn" onClick={() => removeAnswer(a.id)}>삭제</button>
+          <span style={{ whiteSpace: "pre-wrap", flex: 1, minWidth: 0 }}>
+            {admin && <span className="badge">{authorLabel(a.answer_authors, true)}{"\n"}</span>}
+            {a.content}
+          </span>
+          {admin && <button className="btn" onClick={() => removeAnswer(a.id)}>삭제</button>}
         </div>
       ))}
 
-      <h2>답변 쓰기</h2>
-      <form onSubmit={submit}>
-        <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="답변을 입력하세요" required />
-        <button className="btn" disabled={saving}>{saving ? "저장 중..." : "답변 올리기"}</button>
-      </form>
+      {canAnswer && (
+        <>
+          <h2>답변 쓰기</h2>
+          <form onSubmit={submit}>
+            <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="답변을 입력하세요" required />
+            <button className="btn" disabled={saving}>{saving ? "저장 중..." : "답변 올리기"}</button>
+          </form>
+        </>
+      )}
     </>
   );
 }
 
 export default function QuestionPage() {
-  return <Gate admin><Detail /></Gate>;
+  return <Gate><Detail /></Gate>;
 }

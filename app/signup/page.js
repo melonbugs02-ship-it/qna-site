@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
-import { nicknameToEmail } from "../../lib/account";
+import { nicknameToEmail, passwordToSecret } from "../../lib/account";
 import PasswordInput from "../../components/PasswordInput";
 
 export default function Signup() {
@@ -19,7 +19,7 @@ export default function Signup() {
     setError("");
     const { data, error } = await supabase.auth.signUp({
       email: await nicknameToEmail(nickname),
-      password,
+      password: await passwordToSecret(nickname, password),
       options: { data: { nickname: nickname.trim() } },
     });
     setSaving(false);
@@ -35,8 +35,8 @@ export default function Signup() {
     <div className="auth">
       <div className="auth-card">
         <form onSubmit={submit}>
-          <input className="input" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="닉네임" aria-label="닉네임" autoComplete="username" required minLength={2} maxLength={20} />
-          <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" aria-label="비밀번호" autoComplete="new-password" required minLength={6} />
+          <input className="input" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="닉네임" aria-label="닉네임" autoComplete="username" required maxLength={20} />
+          <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" aria-label="비밀번호" autoComplete="new-password" required minLength={2} />
           {error && <p className="alert" role="alert">{error}</p>}
           <button className="btn" disabled={saving}>{saving ? "가입 중..." : "가입하기"}</button>
         </form>
